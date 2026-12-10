@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz de Mecânica Agrícola</title>
+<style>
+  :root {
+    --bg: #f4f6f1;
+    --card: #ffffff;
+    --text: #1f2a1f;
+    --muted: #5c6b5c;
+    --border: #d9dfd3;
+    --green: #2e7d32;
+    --green-bg: #e6f4e7;
+    --red: #c62828;
+    --red-bg: #fdeaea;
+    --accent: #3b6b2f;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #151a14;
+      --card: #1e251d;
+      --text: #e8efe4;
+      --muted: #a2b09e;
+      --border: #334031;
+      --green: #7bd17f;
+      --green-bg: #1d3a20;
+      --red: #ff8a80;
+      --red-bg: #3d1f1f;
+      --accent: #8fcf7f;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 24px 16px 64px; }
+  header h1 { margin: 0 0 4px; font-size: 1.7rem; color: var(--accent); }
+  header p { margin: 0; color: var(--muted); }
+  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin: 20px 0 8px; }
+  button {
+    font: inherit; cursor: pointer;
+    border: 1px solid var(--border); background: var(--card); color: var(--text);
+    padding: 8px 14px; border-radius: 8px;
+  }
+  button:hover { border-color: var(--accent); }
+  h2 {
+    font-size: 1.1rem; margin: 32px 0 12px; padding-bottom: 6px;
+    border-bottom: 2px solid var(--accent); color: var(--accent);
+  }
+  .q {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 16px; margin-bottom: 14px;
+  }
+  .q h3 { margin: 0 0 12px; font-size: 1rem; font-weight: 600; }
+  .q h3 span { color: var(--accent); margin-right: 4px; }
+  .opt {
+    display: block; width: 100%; text-align: left;
+    margin-bottom: 8px; padding: 10px 12px;
+  }
+  .opt b { margin-right: 6px; }
+  .opt.correct { background: var(--green-bg); border-color: var(--green); color: var(--green); }
+  .opt.wrong { background: var(--red-bg); border-color: var(--red); color: var(--red); }
+  .opt:disabled { cursor: default; opacity: 1; }
+  .answer {
+    display: none; margin-top: 10px; padding: 10px 12px; border-radius: 8px;
+    background: var(--green-bg); border-left: 4px solid var(--green);
+  }
+  .answer.show { display: block; }
+  .answer strong { color: var(--green); }
+  .show-btn { margin-top: 8px; }
+  textarea {
+    width: 100%; min-height: 110px; resize: vertical; font: inherit;
+    padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--bg); color: var(--text);
+  }
+  textarea:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Quiz de Mecânica Agrícola</h1>
+    <p>Diferencial, bloqueio do diferencial e sistema de redução.</p>
+  </header>
+
+  <div class="toolbar">
+    <button id="showAll">Mostrar respostas das fechadas</button>
+    <button id="reset">Reiniciar</button>
+  </div>
+
+  <h2>Questões fechadas</h2>
+  <div id="closed"></div>
+
+  <h2>Questões abertas — nível difícil</h2>
+  <p style="color:var(--muted);margin:-4px 0 12px">Escreva sua resposta no campo de cada questão.</p>
+  <div id="open"></div>
+</div>
+
+<script>
+const closed = [
+  { q: "Qual é a principal função do diferencial em um trator?",
+    o: ["Aumentar a potência do motor.", "Permitir velocidades diferentes entre as rodas de tração.", "Diminuir o consumo de combustível.", "Controlar a temperatura do motor."], a: 1 },
+  { q: "Para que serve o bloqueio do diferencial?",
+    o: ["Aumentar a velocidade máxima do trator.", "Impedir que o motor desligue.", "Fazer as rodas de tração girarem na mesma velocidade, reduzindo a perda de tração.", "Melhorar o funcionamento dos freios."], a: 2 },
+  { q: "Em qual situação o bloqueio do diferencial pode ser utilizado?",
+    o: ["Ao trafegar normalmente em uma estrada asfaltada.", "Quando uma das rodas está patinando em terreno escorregadio.", "Durante uma curva fechada.", "Quando o trator está desligado."], a: 1 },
+  { q: "Quando o bloqueio do diferencial está acionado, o que acontece?",
+    o: ["As rodas de tração passam a girar na mesma velocidade.", "Apenas uma roda recebe força do motor.", "O motor aumenta automaticamente sua potência.", "As rodas deixam de receber força."], a: 0 },
+  { q: "Qual é a principal função do sistema de redução em um trator?",
+    o: ["Aumentar a velocidade e diminuir o torque.", "Reduzir a velocidade e aumentar o torque disponível nas rodas.", "Aumentar a temperatura do motor.", "Diminuir o tamanho das rodas."], a: 1 },
+  { q: "O bloqueio do diferencial deve permanecer acionado durante curvas normais?",
+    o: ["Sim, em qualquer situação.", "Sim, para aumentar a estabilidade.", "Não, deve ser desacionado antes das curvas, conforme as orientações do fabricante.", "Não, porque impede o motor de funcionar."], a: 2 },
+  { q: "Qual é uma vantagem do sistema de redução?",
+    o: ["Permitir trabalhos em baixa velocidade com maior torque nas rodas.", "Aumentar a velocidade máxima do trator.", "Eliminar a necessidade de combustível.", "Impedir o desgaste dos pneus."], a: 0 },
+  { q: "Um trator está trabalhando em um terreno com lama, e uma das rodas de tração começa a patinar. Qual recurso pode ajudar nessa situação?",
+    o: ["Freio de estacionamento.", "Embreagem.", "Bloqueio do diferencial.", "Radiador."], a: 2 },
+  { q: "O que pode acontecer se o bloqueio do diferencial for utilizado durante uma curva em terreno firme?",
+    o: ["O trator ganha mais velocidade.", "Pode ocorrer esforço excessivo na transmissão e dificuldade para fazer a curva.", "O motor aumenta sua potência.", "O consumo de combustível é eliminado."], a: 1 },
+  { q: "Qual componente é responsável por transmitir e modificar a força do motor por meio de engrenagens no sistema de redução?",
+    o: ["Radiador.", "Alternador.", "Conjunto de engrenagens.", "Filtro de ar."], a: 2 }
+];
+
+const open = [
+  { q: "Explique o que acontece mecanicamente quando uma roda de tração perde aderência e começa a patinar. Por que o bloqueio do diferencial pode ajudar nessa situação?" },
+  { q: "Durante uma operação agrícola, o operador mantém o bloqueio do diferencial acionado enquanto realiza uma curva. Quais problemas mecânicos podem surgir nessa situação?" },
+  { q: "Explique a relação entre torque e velocidade em um sistema de redução. Por que essa relação é importante nas atividades agrícolas?" },
+  { q: "Um trator está trabalhando com um implemento pesado em um terreno inclinado. Mesmo com o motor funcionando normalmente, o trator apresenta dificuldade para movimentar o conjunto. Como o sistema de redução pode contribuir para resolver essa situação? Justifique." },
+  { q: "Compare o funcionamento do diferencial convencional com o diferencial bloqueado. Em quais condições cada um apresenta maior vantagem e por quê?" }
+];
+
+const L = "ABCD";
+const closedEl = document.getElementById("closed");
+const openEl = document.getElementById("open");
+
+function build() {
+  closedEl.innerHTML = "";
+  openEl.innerHTML = "";
+
+  closed.forEach((item, i) => {
+    const card = document.createElement("div");
+    card.className = "q";
+    card.innerHTML = `<h3><span>${i + 1}.</span>${item.q}</h3>`;
+    const btns = item.o.map((txt, j) => {
+      const b = document.createElement("button");
+      b.className = "opt";
+      b.innerHTML = `<b>${L[j]})</b>${txt}`;
+      b.onclick = () => reveal(card, item, j);
+      card.appendChild(b);
+      return b;
+    });
+    const ans = document.createElement("div");
+    ans.className = "answer";
+    ans.innerHTML = `<strong>Resposta correta: ${L[item.a]}.</strong>`;
+    card.appendChild(ans);
+    card._reveal = () => reveal(card, item, null);
+    closedEl.appendChild(card);
+  });
+
+  open.forEach((item, i) => {
+    const n = closed.length + i + 1;
+    const card = document.createElement("div");
+    card.className = "q";
+    card.innerHTML = `<h3><span>${n}.</span>${item.q}</h3>`;
+    const ta = document.createElement("textarea");
+    ta.placeholder = "Digite sua resposta aqui...";
+    card.appendChild(ta);
+    openEl.appendChild(card);
+  });
+}
+
+function reveal(card, item, chosen) {
+  const opts = card.querySelectorAll(".opt");
+  opts.forEach((b, j) => {
+    b.disabled = true;
+    if (j === item.a) b.classList.add("correct");
+    else if (j === chosen) b.classList.add("wrong");
+  });
+  card.querySelector(".answer").classList.add("show");
+}
+
+document.getElementById("showAll").onclick = () =>
+  closedEl.querySelectorAll(".q").forEach(c => c._reveal());
+document.getElementById("reset").onclick = build;
+
+build();
+</script>
+</body>
+</html>
